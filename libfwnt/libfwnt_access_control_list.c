@@ -90,7 +90,10 @@ int libfwnt_access_control_list_initialize(
 		 "%s: unable to clear access control list.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_access_control_list );
+
+		return( -1 );
 	}
 	*access_control_list = (libfwnt_access_control_list_t *) internal_access_control_list;
 
@@ -328,7 +331,8 @@ int libfwnt_access_control_list_copy_from_byte_stream(
 
 	byte_stream_offset = 8;
 
-/* TODO check bounds of number_of_entries */
+	/* TODO check bounds of number_of_entries
+	 */
 	if( libcdata_array_initialize(
 	     &( internal_access_control_list->entries_array ),
 	     (int) number_of_entries,

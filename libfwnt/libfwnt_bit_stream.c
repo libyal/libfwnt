@@ -108,7 +108,12 @@ int libfwnt_bit_stream_initialize(
 		 "%s: unable to clear bit stream.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *bit_stream );
+
+		*bit_stream = NULL;
+
+		return( -1 );
 	}
 	( *bit_stream )->byte_stream      = byte_stream;
 	( *bit_stream )->byte_stream_size = byte_stream_size;

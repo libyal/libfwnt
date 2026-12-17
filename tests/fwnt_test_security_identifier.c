@@ -319,6 +319,9 @@ on_error:
 int fwnt_test_security_identifier_copy_from_byte_stream(
      void )
 {
+	uint8_t invalid_sid_data[ 8 ] = {
+		0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05 };
+
 	libcerror_error_t *error                           = NULL;
 	libfwnt_security_identifier_t *security_identifier = NULL;
 	int result                                         = 0;
@@ -416,6 +419,9 @@ int fwnt_test_security_identifier_copy_from_byte_stream(
 	 "error",
 	 error );
 
+	libcerror_error_free(
+	 &error );
+
 	result = libfwnt_security_identifier_copy_from_byte_stream(
 	          security_identifier,
 	          fwnt_test_security_identifier_data1,
@@ -431,6 +437,9 @@ int fwnt_test_security_identifier_copy_from_byte_stream(
 	FWNT_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
 	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	result = libfwnt_security_identifier_copy_from_byte_stream(
 	          security_identifier,
@@ -456,6 +465,25 @@ int fwnt_test_security_identifier_copy_from_byte_stream(
 	          fwnt_test_security_identifier_data1,
 	          28,
 	          (uint8_t) 'X',
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_security_identifier_copy_from_byte_stream(
+	          security_identifier,
+	          invalid_sid_data,
+	          8,
+	          LIBFWNT_ENDIAN_LITTLE,
 	          &error );
 
 	FWNT_TEST_ASSERT_EQUAL_INT(
@@ -791,6 +819,96 @@ int fwnt_test_security_identifier_copy_to_utf8_string_with_index(
 	libcerror_error_free(
 	 &error );
 
+	utf8_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf8_string_with_index(
+	          security_identifier,
+	          utf8_string,
+	          (size_t) SSIZE_MAX + 1,
+	          &utf8_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf8_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf8_string_with_index(
+	          security_identifier,
+	          utf8_string,
+	          2,
+	          &utf8_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf8_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf8_string_with_index(
+	          security_identifier,
+	          utf8_string,
+	          4,
+	          &utf8_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf8_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf8_string_with_index(
+	          security_identifier,
+	          utf8_string,
+	          5,
+	          &utf8_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf8_string_index = 0;
+
 	result = libfwnt_security_identifier_copy_to_utf8_string_with_index(
 	          security_identifier,
 	          utf8_string,
@@ -1053,6 +1171,96 @@ int fwnt_test_security_identifier_copy_to_utf16_string_with_index(
 	libcerror_error_free(
 	 &error );
 
+	utf16_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf16_string_with_index(
+	          security_identifier,
+	          utf16_string,
+	          (size_t) SSIZE_MAX + 1,
+	          &utf16_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf16_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf16_string_with_index(
+	          security_identifier,
+	          utf16_string,
+	          2,
+	          &utf16_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf16_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf16_string_with_index(
+	          security_identifier,
+	          utf16_string,
+	          4,
+	          &utf16_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf16_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf16_string_with_index(
+	          security_identifier,
+	          utf16_string,
+	          5,
+	          &utf16_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf16_string_index = 0;
+
 	result = libfwnt_security_identifier_copy_to_utf16_string_with_index(
 	          security_identifier,
 	          utf16_string,
@@ -1314,6 +1522,96 @@ int fwnt_test_security_identifier_copy_to_utf32_string_with_index(
 
 	libcerror_error_free(
 	 &error );
+
+	utf32_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf32_string_with_index(
+	          security_identifier,
+	          utf32_string,
+	          (size_t) SSIZE_MAX + 1,
+	          &utf32_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf32_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf32_string_with_index(
+	          security_identifier,
+	          utf32_string,
+	          1,
+	          &utf32_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf32_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf32_string_with_index(
+	          security_identifier,
+	          utf32_string,
+	          4,
+	          &utf32_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf32_string_index = 0;
+
+	result = libfwnt_security_identifier_copy_to_utf32_string_with_index(
+	          security_identifier,
+	          utf32_string,
+	          5,
+	          &utf32_string_index,
+	          0,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	utf32_string_index = 0;
 
 	result = libfwnt_security_identifier_copy_to_utf32_string_with_index(
 	          security_identifier,

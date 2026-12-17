@@ -544,11 +544,14 @@ int libfwnt_huffman_tree_get_symbol_from_bit_stream(
 	{
 		number_of_bits = bit_stream->bit_buffer_size;
 	}
+	result = 0;
+
 	for( bit_index = 1;
 	     bit_index <= number_of_bits;
 	     bit_index++ )
 	{
-/* TODO get maximum_code_size of bits into local bit buffer */
+		/* TODO get maximum_code_size of bits into local bit buffer
+		 */
 		if( libfwnt_bit_stream_get_value(
 		     bit_stream,
 		     1,

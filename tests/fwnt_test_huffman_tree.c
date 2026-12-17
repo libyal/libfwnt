@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -512,7 +513,99 @@ int fwnt_test_huffman_tree_build(
 #endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_FWNT_TEST_MEMORY ) */
 
-	/* TODO test errornous data */
+	/* Test all-zero code sizes (empty tree)
+	 */
+	if( memory_set(
+	     code_size_array,
+	     0,
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+	result = libfwnt_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          512,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test code size exceeding maximum code size
+	 */
+	code_size_array[ 0 ] = 16;
+
+	result = libfwnt_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          512,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test over-subscribed code sizes
+	 */
+	code_size_array[ 0 ] = 1;
+	code_size_array[ 1 ] = 1;
+	code_size_array[ 2 ] = 1;
+
+	result = libfwnt_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          512,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test maximum code size of 0
+	 */
+	huffman_tree->maximum_code_size = 0;
+
+	result = libfwnt_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          512,
+	          &error );
+
+	huffman_tree->maximum_code_size = 15;
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */
@@ -552,6 +645,9 @@ int fwnt_test_huffman_tree_get_symbol_from_bit_stream(
      void )
 {
 	uint8_t code_size_array[ 512 ];
+
+	uint8_t invalid_code_data[ 2 ] = {
+		0xff, 0xff };
 
 	libcerror_error_t *error             = NULL;
 	libfwnt_bit_stream_t *bit_stream     = NULL;
@@ -710,6 +806,66 @@ int fwnt_test_huffman_tree_get_symbol_from_bit_stream(
 	libcerror_error_free(
 	 &error );
 
+	/* Test invalid Huffman code on incomplete tree
+	 */
+	if( memory_set(
+	     code_size_array,
+	     0,
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+	code_size_array[ 0 ] = 1;
+
+	result = libfwnt_huffman_tree_build(
+	          huffman_tree,
+	          code_size_array,
+	          512,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          invalid_code_data,
+	          2,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_get_symbol_from_bit_stream(
+	          huffman_tree,
+	          bit_stream,
+	          &symbol,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	result = libfwnt_huffman_tree_free(
@@ -815,6 +971,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFWNT_DLL_IMPORT ) */
+#endif
 }
 

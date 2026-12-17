@@ -94,7 +94,10 @@ int libfwnt_access_control_entry_initialize(
 		 "%s: unable to clear access control entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_access_control_entry );
+
+		return( -1 );
 	}
 	*access_control_entry = (libfwnt_access_control_entry_t *) internal_access_control_entry;
 
@@ -336,7 +339,8 @@ int libfwnt_access_control_entry_copy_from_byte_stream(
 #endif
 	switch( internal_access_control_entry->type )
 	{
-		/* Basic types */
+		/* Basic types
+		 */
 		case LIBFWNT_ACCESS_ALLOWED:
 		case LIBFWNT_ACCESS_DENIED:
 		case LIBFWNT_SYSTEM_AUDIT:
@@ -350,7 +354,8 @@ int libfwnt_access_control_entry_copy_from_byte_stream(
 			sid_offset         = 8;
 			break;
 
-		/* Object types */
+		/* Object types
+		 */
 		case LIBFWNT_ACCESS_ALLOWED_OBJECT:
 		case LIBFWNT_ACCESS_DENIED_OBJECT:
 		case LIBFWNT_SYSTEM_AUDIT_OBJECT:
@@ -363,7 +368,8 @@ int libfwnt_access_control_entry_copy_from_byte_stream(
 			sid_offset         = 40;
 			break;
 
-		/* Unknown types */
+		/* Unknown types
+		 */
 		case LIBFWNT_ACCESS_ALLOWED_COMPOUND:
 		default:
 			break;
@@ -371,7 +377,6 @@ int libfwnt_access_control_entry_copy_from_byte_stream(
 	if( access_mask_offset > 0 )
 	{
 		if( access_mask_offset > (size_t) ( internal_access_control_entry->size - 4 ) )
-
 		{
 			libcerror_error_set(
 			 error,
@@ -480,7 +485,7 @@ int libfwnt_access_control_entry_copy_from_byte_stream(
 			if( sid_string_size > 0 )
 			{
 				sid_string = system_string_allocate(
-					      sid_string_size );
+				              sid_string_size );
 
 				if( sid_string == NULL )
 				{
@@ -495,18 +500,18 @@ int libfwnt_access_control_entry_copy_from_byte_stream(
 				}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 				result = libfwnt_security_identifier_copy_to_utf16_string(
-					  internal_access_control_entry->security_identifier,
-					  (uint16_t *) sid_string,
-					  sid_string_size,
-					  0,
-					  error );
+				          internal_access_control_entry->security_identifier,
+				          (uint16_t *) sid_string,
+				          sid_string_size,
+				          0,
+				          error );
 #else
 				result = libfwnt_security_identifier_copy_to_utf8_string(
-					  internal_access_control_entry->security_identifier,
-					  (uint8_t *) sid_string,
-					  sid_string_size,
-					  0,
-					  error );
+				          internal_access_control_entry->security_identifier,
+				          (uint8_t *) sid_string,
+				          sid_string_size,
+				          0,
+				          error );
 #endif
 				if( result != 1 )
 				{
@@ -676,7 +681,8 @@ int libfwnt_access_control_entry_get_access_mask(
 	}
 	switch( internal_access_control_entry->type )
 	{
-		/* Basic types */
+		/* Basic types
+		 */
 		case LIBFWNT_ACCESS_ALLOWED:
 		case LIBFWNT_ACCESS_DENIED:
 		case LIBFWNT_SYSTEM_AUDIT:
@@ -686,7 +692,8 @@ int libfwnt_access_control_entry_get_access_mask(
 		case LIBFWNT_SYSTEM_AUDIT_CALLBACK:
 		case LIBFWNT_SYSTEM_ALARM_CALLBACK:
 		case LIBFWNT_SYSTEM_MANDATORY_LABEL:
-		/* Object types */
+		/* Object types
+		 */
 		case LIBFWNT_ACCESS_ALLOWED_OBJECT:
 		case LIBFWNT_ACCESS_DENIED_OBJECT:
 		case LIBFWNT_SYSTEM_AUDIT_OBJECT:
@@ -697,7 +704,8 @@ int libfwnt_access_control_entry_get_access_mask(
 		case LIBFWNT_SYSTEM_ALARM_CALLBACK_OBJECT:
 			break;
 
-		/* Unknown types */
+		/* Unknown types
+		 */
 		case LIBFWNT_ACCESS_ALLOWED_COMPOUND:
 		default:
 			return( 0 );

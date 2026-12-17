@@ -322,8 +322,28 @@ on_error:
 int fwnt_test_access_control_entry_copy_from_byte_stream(
      void )
 {
+	uint8_t object_ace_data[ 52 ] = {
+		0x05, 0x00, 0x34, 0x00, 0x9f, 0x01, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05,
+		0x12, 0x00, 0x00, 0x00 };
+
+	uint8_t compound_ace_data[ 8 ] = {
+		0x04, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t small_basic_ace_data[ 6 ] = {
+		0x00, 0x00, 0x06, 0x00, 0x00, 0x00 };
+
+	uint8_t small_object_ace_data[ 12 ] = {
+		0x05, 0x00, 0x0c, 0x00, 0x9f, 0x01, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t invalid_sid_ace_data[ 20 ] = {
+		0x00, 0x00, 0x14, 0x00, 0x9f, 0x01, 0x12, 0x00, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05,
+		0x12, 0x00, 0x00, 0x00 };
+
 	libcerror_error_t *error                             = NULL;
 	libfwnt_access_control_entry_t *access_control_entry = NULL;
+	uint32_t access_mask                                 = 0;
 	int result                                           = 0;
 
 	/* Initialize test
@@ -419,6 +439,9 @@ int fwnt_test_access_control_entry_copy_from_byte_stream(
 	 "error",
 	 error );
 
+	libcerror_error_free(
+	 &error );
+
 	result = libfwnt_access_control_entry_copy_from_byte_stream(
 	          access_control_entry,
 	          fwnt_test_access_control_entry_data1,
@@ -434,6 +457,9 @@ int fwnt_test_access_control_entry_copy_from_byte_stream(
 	FWNT_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
 	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	result = libfwnt_access_control_entry_copy_from_byte_stream(
 	          access_control_entry,
@@ -459,6 +485,163 @@ int fwnt_test_access_control_entry_copy_from_byte_stream(
 	          fwnt_test_access_control_entry_data1,
 	          20,
 	          (uint8_t) 'X',
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_internal_access_control_entry_free(
+	          (libfwnt_internal_access_control_entry_t **) &access_control_entry,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "access_control_entry",
+	 access_control_entry );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test object ACE type
+	 */
+	result = libfwnt_access_control_entry_initialize(
+	          &access_control_entry,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_access_control_entry_copy_from_byte_stream(
+	          access_control_entry,
+	          object_ace_data,
+	          52,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwnt_internal_access_control_entry_free(
+	          (libfwnt_internal_access_control_entry_t **) &access_control_entry,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test compound/unknown ACE type
+	 */
+	result = libfwnt_access_control_entry_initialize(
+	          &access_control_entry,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_access_control_entry_copy_from_byte_stream(
+	          access_control_entry,
+	          compound_ace_data,
+	          8,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwnt_access_control_entry_get_access_mask(
+	          access_control_entry,
+	          &access_mask,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test access mask offset out of bounds
+	 */
+	result = libfwnt_access_control_entry_copy_from_byte_stream(
+	          access_control_entry,
+	          small_basic_ace_data,
+	          6,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test SID offset out of bounds
+	 */
+	result = libfwnt_access_control_entry_copy_from_byte_stream(
+	          access_control_entry,
+	          small_object_ace_data,
+	          12,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid SID in ACE
+	 */
+	result = libfwnt_access_control_entry_copy_from_byte_stream(
+	          access_control_entry,
+	          invalid_sid_ace_data,
+	          20,
+	          LIBFWNT_ENDIAN_LITTLE,
 	          &error );
 
 	FWNT_TEST_ASSERT_EQUAL_INT(

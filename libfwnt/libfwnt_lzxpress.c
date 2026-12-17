@@ -86,7 +86,8 @@ int libfwnt_lzxpress_compress(
 
 		return( -1 );
 	}
-/* TODO implement */
+	/* TODO implement
+	 */
 	return( -1 );
 }
 
@@ -240,9 +241,9 @@ int libfwnt_lzxpress_decompress(
 
 					return( -1 );
 				}
-		                byte_stream_copy_to_uint16_little_endian(
-		                 &( compressed_data[ compressed_data_offset ] ),
-		                 compression_tuple );
+				byte_stream_copy_to_uint16_little_endian(
+				 &( compressed_data[ compressed_data_offset ] ),
+				 compression_tuple );
 
 				compressed_data_offset += 2;
 
@@ -319,9 +320,9 @@ int libfwnt_lzxpress_decompress(
 
 						return( -1 );
 					}
-			                byte_stream_copy_to_uint16_little_endian(
-			                 &( compressed_data[ compressed_data_offset ] ),
-			                 compression_tuple_size );
+					byte_stream_copy_to_uint16_little_endian(
+					 &( compressed_data[ compressed_data_offset ] ),
+					 compression_tuple_size );
 
 					compressed_data_offset += 2;
 				}
@@ -591,8 +592,8 @@ int libfwnt_lzxpress_huffman_decompress_chunk(
 	{
 		next_chunk_uncompressed_data_offset = uncompressed_data_size;
 	}
-        while( ( bit_stream->byte_stream_offset < bit_stream->byte_stream_size )
-            || ( bit_stream->bit_buffer_size > 0 ) )
+	while( ( bit_stream->byte_stream_offset < bit_stream->byte_stream_size )
+	    || ( bit_stream->bit_buffer_size > 0 ) )
 	{
 		if( safe_uncompressed_data_offset >= next_chunk_uncompressed_data_offset )
 		{
@@ -683,7 +684,8 @@ int libfwnt_lzxpress_huffman_decompress_chunk(
 #endif
 		/* Check if we have an end-of-block marker (symbol 256) and the number of remaining bits are 0
 		 */
-/* TODO add ( symbol == 256 ) */
+		/* TODO add ( symbol == 256 )
+		 */
 		if( ( bit_stream->bit_buffer == 0 )
 		 && ( safe_uncompressed_data_offset >= uncompressed_data_size ) )
 		{
@@ -835,7 +837,6 @@ int libfwnt_lzxpress_huffman_decompress_chunk(
 						}
 #endif
 						bit_stream->byte_stream_offset += 4;
-
 					}
 				}
 			}

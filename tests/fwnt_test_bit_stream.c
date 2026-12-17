@@ -654,6 +654,32 @@ int fwnt_test_bit_stream_get_value(
 	libcerror_error_free(
 	 &error );
 
+	/* Test reading past end of bit stream (zero-padded)
+	 */
+	bit_stream->byte_stream_offset = bit_stream->byte_stream_size;
+	bit_stream->bit_buffer         = 0;
+	bit_stream->bit_buffer_size    = 0;
+
+	result = libfwnt_bit_stream_get_value(
+	          bit_stream,
+	          8,
+	          &value_32bit,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_EQUAL_UINT32(
+	 "value_32bit",
+	 value_32bit,
+	 (uint32_t) 0x00000000UL );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:

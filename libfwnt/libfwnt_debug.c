@@ -291,7 +291,8 @@ void libfwnt_debug_print_access_control_entry_access_mask(
 		 "\t(fsdrightContact)\n" );
 	}
 
-	/* Standard access rights flags */
+	/* Standard access rights flags
+	 */
 	if( ( access_mask & 0x00010000UL ) != 0 )
 	{
 		libcnotify_printf(

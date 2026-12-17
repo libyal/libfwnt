@@ -1,7 +1,7 @@
 /*
  * Library notification functions test program
  *
- * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2009-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -72,7 +72,8 @@ int fwnt_test_notify_set_stream(
 
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	/* TODO test libcnotify_stream_set failure
+	 */
 
 	return( 1 );
 
@@ -177,7 +178,8 @@ int fwnt_test_notify_stream_close(
 
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	/* TODO test libcnotify_stream_close failure
+	 */
 
 	return( 1 );
 
@@ -207,19 +209,19 @@ int main(
 
 	FWNT_TEST_RUN(
 	 "libfwnt_notify_set_verbose",
-	 fwnt_test_notify_set_verbose )
+	 fwnt_test_notify_set_verbose );
 
 	FWNT_TEST_RUN(
 	 "libfwnt_notify_set_stream",
-	 fwnt_test_notify_set_stream )
+	 fwnt_test_notify_set_stream );
 
 	FWNT_TEST_RUN(
 	 "libfwnt_notify_stream_open",
-	 fwnt_test_notify_stream_open )
+	 fwnt_test_notify_stream_open );
 
 	FWNT_TEST_RUN(
 	 "libfwnt_notify_stream_close",
-	 fwnt_test_notify_stream_close )
+	 fwnt_test_notify_stream_close );
 
 	return( EXIT_SUCCESS );
 

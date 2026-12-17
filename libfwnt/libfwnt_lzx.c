@@ -32,7 +32,7 @@
 
 #if !defined( LIBFWNT_LZX_ATTRIBUTE_FALLTHROUGH )
 #if defined( __GNUC__ ) && __GNUC__ >= 7
-#define LIBFWNT_LZX_ATTRIBUTE_FALLTHROUGH      __attribute__ ((fallthrough))
+#define LIBFWNT_LZX_ATTRIBUTE_FALLTHROUGH	__attribute__ ((fallthrough))
 #else
 #define LIBFWNT_LZX_ATTRIBUTE_FALLTHROUGH
 #endif
@@ -103,21 +103,25 @@ int libfwnt_lzx_read_huffman_code_sizes(
 
 			goto on_error;
 		}
+#if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
 			 "%s: pre-code: % 2" PRIu8 " value\t\t\t: %" PRIu32 "\n",
 			 function,
 			 pre_code_index,
-			 value_32bit) ;
+			 value_32bit );
 		}
+#endif
 		pre_code_size_array[ pre_code_index ] = (uint8_t) value_32bit;
 	}
+#if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
 		 "\n" );
 	}
+#endif
 	if( libfwnt_huffman_tree_initialize(
 	     &pre_codes_huffman_tree,
 	     20,
@@ -167,14 +171,16 @@ int libfwnt_lzx_read_huffman_code_sizes(
 
 			goto on_error;
 		}
+#if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: code size: % 3" PRIu32 " symbol\t\t: %" PRIu32 "\n",
+			 "%s: code size: % 3d symbol\t\t: %" PRIu32 "\n",
 			 function,
 			 code_size_index,
 			 symbol );
 		}
+#endif
 		if( symbol < 17 )
 		{
 			code_size = code_size_array[ code_size_index ] - symbol;
@@ -183,14 +189,16 @@ int libfwnt_lzx_read_huffman_code_sizes(
 			{
 				code_size += 17;
 			}
+#if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				 "%s: code size: % 3" PRIu32 " value\t\t: %" PRIi32 "\n",
+				 "%s: code size: % 3d value\t\t: %" PRIi32 "\n",
 				 function,
 				 code_size_index,
 				 code_size );
 			}
+#endif
 			code_size_array[ code_size_index++ ] = (uint8_t) code_size;
 
 			continue;
@@ -298,6 +306,7 @@ int libfwnt_lzx_read_huffman_code_sizes(
 
 			goto on_error;
 		}
+#if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
@@ -305,26 +314,31 @@ int libfwnt_lzx_read_huffman_code_sizes(
 			 function,
 			 times_to_repeat );
 		}
+#endif
 		if( times_to_repeat > (uint32_t) ( number_of_code_sizes - code_size_index ) )
 		{
+#if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
 				 "%s: times to repeat value out of bounds.\n",
 				 function );
 			}
+#endif
 			times_to_repeat = (uint32_t) ( number_of_code_sizes - code_size_index );
 		}
 		while( times_to_repeat > 0 )
 		{
+#if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				 "%s: code size: % 3" PRIu32 " value\t\t: %" PRIi32 "\n",
+				 "%s: code size: % 3d value\t\t: %" PRIi32 "\n",
 				 function,
 				 code_size_index,
 				 code_size );
 			}
+#endif
 			code_size_array[ code_size_index++ ] = (uint8_t) code_size;
 
 			times_to_repeat--;
@@ -343,11 +357,13 @@ int libfwnt_lzx_read_huffman_code_sizes(
 
 		goto on_error;
 	}
+#if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
 		 "\n" );
 	}
+#endif
 	return( 1 );
 
 on_error:
@@ -495,6 +511,7 @@ int libfwnt_lzx_build_aligned_offsets_huffman_tree(
 
 			return( -1 );
 		}
+#if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
@@ -503,6 +520,7 @@ int libfwnt_lzx_build_aligned_offsets_huffman_tree(
 			 code_size_index,
 			 code_size );
 		}
+#endif
 		code_size_array[ code_size_index ] = (uint8_t) code_size;
 	}
 	if( libfwnt_huffman_tree_build(
@@ -612,6 +630,7 @@ int libfwnt_lzx_decode_huffman(
 
 			return( -1 );
 		}
+#if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
@@ -619,6 +638,7 @@ int libfwnt_lzx_decode_huffman(
 			 function,
 			 symbol );
 		}
+#endif
 		if( symbol < 256 )
 		{
 			if( data_offset >= uncompressed_data_size )
@@ -675,6 +695,7 @@ int libfwnt_lzx_decode_huffman(
 				{
 					number_of_bits -= 3;
 				}
+#if defined( HAVE_DEBUG_OUTPUT )
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
@@ -682,6 +703,7 @@ int libfwnt_lzx_decode_huffman(
 					 function,
 					 number_of_bits );
 				}
+#endif
 				if( libfwnt_bit_stream_get_value(
 				     bit_stream,
 				     number_of_bits,
@@ -715,6 +737,7 @@ int libfwnt_lzx_decode_huffman(
 
 						return( -1 );
 					}
+#if defined( HAVE_DEBUG_OUTPUT )
 					if( libcnotify_verbose != 0 )
 					{
 						libcnotify_printf(
@@ -722,6 +745,7 @@ int libfwnt_lzx_decode_huffman(
 						 function,
 						 aligned_offset );
 					}
+#endif
 					compression_offset <<= 3;
 					compression_offset  |= aligned_offset;
 				}
@@ -732,6 +756,7 @@ int libfwnt_lzx_decode_huffman(
 			}
 			recent_compression_offsets[ 0 ] = compression_offset;
 
+#if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
@@ -749,6 +774,7 @@ int libfwnt_lzx_decode_huffman(
 				 function,
 				 compression_offset );
 			}
+#endif
 			if( compression_offset > data_offset )
 			{
 				libcerror_error_set(
@@ -959,7 +985,8 @@ int libfwnt_lzx_decompress(
 
 		goto on_error;
 	}
-/* TODO find optimized solution to read bit stream from bytes */
+	/* TODO find optimized solution to read bit stream from bytes
+	 */
 	while( bit_stream->byte_stream_offset < bit_stream->byte_stream_size )
 	{
 		if( uncompressed_data_offset >= safe_uncompressed_data_size )
@@ -1017,8 +1044,10 @@ int libfwnt_lzx_decompress(
 
 				goto on_error;
 			}
-/* TODO add extended block size support ? */
+			/* TODO add extended block size support ?
+			 */
 		}
+#if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
@@ -1059,6 +1088,8 @@ int libfwnt_lzx_decompress(
 			libcnotify_printf(
 			 "\n" );
 		}
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		switch( block_type )
 		{
 			case LIBFWNT_LZX_BLOCK_TYPE_ALIGNED:
@@ -1271,7 +1302,8 @@ int libfwnt_lzx_decompress(
 				break;
 
 			case LIBFWNT_LZX_BLOCK_TYPE_UNCOMPRESSED:
-/* TODO align byte stream */
+				/* TODO align byte stream
+				 */
 				if( ( bit_stream->byte_stream_size - bit_stream->byte_stream_offset ) < 12 )
 				{
 					libcerror_error_set(
@@ -1334,6 +1366,7 @@ int libfwnt_lzx_decompress(
 
 					goto on_error;
 				}
+#if defined( HAVE_DEBUG_OUTPUT )
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
@@ -1354,6 +1387,8 @@ int libfwnt_lzx_decompress(
 					libcnotify_printf(
 					 "\n" );
 				}
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				if( (size_t) block_size > ( bit_stream->byte_stream_size - bit_stream->byte_stream_offset ) )
 				{
 					block_size = (uint32_t) ( bit_stream->byte_stream_size - bit_stream->byte_stream_offset );

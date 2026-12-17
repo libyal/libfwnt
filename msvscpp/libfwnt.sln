@@ -30,6 +30,11 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "fwnt_test_huffman_tree", "f
 		{C74286C7-12CE-48BF-8213-B10B6C9A3A8C} = {C74286C7-12CE-48BF-8213-B10B6C9A3A8C}
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "fwnt_test_locale_identifier", "fwnt_test_locale_identifier\fwnt_test_locale_identifier.vcproj", "{0B89AAC4-7FBB-4072-8D4F-EAE525108A92}"
+	ProjectSection(ProjectDependencies) = postProject
+		{8A0C473F-21CC-4A75-8043-DF84D7F9551D} = {8A0C473F-21CC-4A75-8043-DF84D7F9551D}
+	EndProjectSection
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "fwnt_test_lznt1", "fwnt_test_lznt1\fwnt_test_lznt1.vcproj", "{25121427-2367-4E33-9EC6-1069AAA8B9E0}"
 	ProjectSection(ProjectDependencies) = postProject
 		{8A0C473F-21CC-4A75-8043-DF84D7F9551D} = {8A0C473F-21CC-4A75-8043-DF84D7F9551D}
@@ -133,6 +138,10 @@ Global
 		{F0DCF0F3-9390-4A69-BA96-1DC3700B5F26}.Release|Win32.Build.0 = Release|Win32
 		{F0DCF0F3-9390-4A69-BA96-1DC3700B5F26}.VSDebug|Win32.ActiveCfg = VSDebug|Win32
 		{F0DCF0F3-9390-4A69-BA96-1DC3700B5F26}.VSDebug|Win32.Build.0 = VSDebug|Win32
+		{0B89AAC4-7FBB-4072-8D4F-EAE525108A92}.Release|Win32.ActiveCfg = Release|Win32
+		{0B89AAC4-7FBB-4072-8D4F-EAE525108A92}.Release|Win32.Build.0 = Release|Win32
+		{0B89AAC4-7FBB-4072-8D4F-EAE525108A92}.VSDebug|Win32.ActiveCfg = VSDebug|Win32
+		{0B89AAC4-7FBB-4072-8D4F-EAE525108A92}.VSDebug|Win32.Build.0 = VSDebug|Win32
 		{25121427-2367-4E33-9EC6-1069AAA8B9E0}.Release|Win32.ActiveCfg = Release|Win32
 		{25121427-2367-4E33-9EC6-1069AAA8B9E0}.Release|Win32.Build.0 = Release|Win32
 		{25121427-2367-4E33-9EC6-1069AAA8B9E0}.VSDebug|Win32.ActiveCfg = VSDebug|Win32

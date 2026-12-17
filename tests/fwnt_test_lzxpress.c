@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -46623,12 +46623,160 @@ uint8_t fwnt_test_lzxpress_huffman_compressed_data5[ 29722 ] = {
 	0x8f, 0xd6, 0x00, 0x80, 0x0c, 0x49, 0x49, 0x11, 0x60, 0x36, 0xb0, 0x1b, 0x22, 0xe8, 0xc2, 0x2d,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xeb, 0x03, 0x00, 0x00 };
 
+/* Tests the libfwnt_lzxpress_compress function
+ * Returns 1 if successful or 0 if not
+ */
+int fwnt_test_lzxpress_compress(
+     void )
+{
+	uint8_t compressed_data[ 64 ];
+	uint8_t uncompressed_data[ 64 ];
+
+	libcerror_error_t *error    = NULL;
+	size_t compressed_data_size = 64;
+	int result                  = 0;
+
+	/* Test error cases
+	 */
+	result = libfwnt_lzxpress_compress(
+	          NULL,
+	          64,
+	          compressed_data,
+	          &compressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzxpress_compress(
+	          uncompressed_data,
+	          (size_t) SSIZE_MAX + 1,
+	          compressed_data,
+	          &compressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzxpress_compress(
+	          uncompressed_data,
+	          64,
+	          NULL,
+	          &compressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzxpress_compress(
+	          uncompressed_data,
+	          64,
+	          compressed_data,
+	          NULL,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Currently unimplemented stub returns -1
+	 */
+	result = libfwnt_lzxpress_compress(
+	          uncompressed_data,
+	          64,
+	          compressed_data,
+	          &compressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* Tests the libfwnt_lzxpress_decompress function
  * Returns 1 if successful or 0 if not
  */
 int fwnt_test_lzxpress_decompress(
      void )
 {
+	uint8_t shared_nibble_data[ 10 ] = {
+		0x00, 0x00, 0x00, 0x60, 'A', 0x07, 0x00, 0x10, 0x07, 0x00 };
+
+	uint8_t expected_data[ 22 ] = {
+		'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A',
+		'A', 'A', 'A', 'A', 'A', 'A' };
+
+	uint8_t truncated_tuple_data[ 5 ] = {
+		0x00, 0x00, 0x00, 0x80, 0x00 };
+
+	uint8_t truncated_ext1_data[ 7 ] = {
+		0x00, 0x00, 0x00, 0x40, 'A', 0x07, 0x00 };
+
+	uint8_t truncated_ext2_data[ 8 ] = {
+		0x00, 0x00, 0x00, 0x40, 'A', 0x07, 0x00, 0x0f };
+
+	uint8_t truncated_ext3_data[ 10 ] = {
+		0x00, 0x00, 0x00, 0x40, 'A', 0x07, 0x00, 0x0f, 0xff, 0x00 };
+
+	uint8_t oversize_tuple_data[ 11 ] = {
+		0x00, 0x00, 0x00, 0x40, 'A', 0x07, 0x00, 0x0f, 0xff, 0x01, 0x80 };
+
+	uint8_t bad_offset_data[ 6 ] = {
+		0x00, 0x00, 0x00, 0x80, 0x00, 0x00 };
+
+	uint8_t match_overflow_data[ 7 ] = {
+		0x00, 0x00, 0x00, 0x40, 'A', 0x00, 0x00 };
+
 	libcerror_error_t *error      = NULL;
 	uint8_t *uncompressed_data    = NULL;
 	size_t uncompressed_data_size = 0;
@@ -46791,6 +46939,262 @@ int fwnt_test_lzxpress_decompress(
 	libcerror_error_free(
 	 &error );
 
+	/* Test shared nibble byte across two consecutive extended matches
+	 */
+	uncompressed_data_size = 64;
+
+	result = libfwnt_lzxpress_decompress(
+	          shared_nibble_data,
+	          10,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 22 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          expected_data,
+	          22 );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test output buffer size of 0 and smaller than literal run
+	 */
+	uncompressed_data_size = 0;
+
+	result = libfwnt_lzxpress_decompress(
+	          fwnt_test_lzxpress_compressed_data1,
+	          30,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 0 );
+
+	uncompressed_data_size = 2;
+
+	result = libfwnt_lzxpress_decompress(
+	          fwnt_test_lzxpress_compressed_data1,
+	          30,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 2 );
+
+	/* Test additional error cases
+	 */
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libfwnt_lzxpress_decompress(
+	          fwnt_test_lzxpress_compressed_data1,
+	          30,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 64;
+
+	result = libfwnt_lzxpress_decompress(
+	          fwnt_test_lzxpress_compressed_data1,
+	          3,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 64;
+
+	result = libfwnt_lzxpress_decompress(
+	          truncated_tuple_data,
+	          5,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzxpress_decompress(
+	          truncated_ext1_data,
+	          7,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzxpress_decompress(
+	          truncated_ext2_data,
+	          8,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzxpress_decompress(
+	          truncated_ext3_data,
+	          10,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzxpress_decompress(
+	          oversize_tuple_data,
+	          11,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzxpress_decompress(
+	          bad_offset_data,
+	          6,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 2;
+
+	result = libfwnt_lzxpress_decompress(
+	          match_overflow_data,
+	          7,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	memory_free(
@@ -46817,6 +47221,8 @@ on_error:
 int fwnt_test_lzxpress_huffman_decompress_chunk(
      void )
 {
+	uint8_t chunk_data[ 264 ];
+
 	libcerror_error_t *error         = NULL;
 	libfwnt_bit_stream_t *bit_stream = NULL;
 	uint8_t *uncompressed_data       = NULL;
@@ -47140,6 +47546,500 @@ int fwnt_test_lzxpress_huffman_decompress_chunk(
 	libcerror_error_free(
 	 &error );
 
+	/* Test uncompressed data offset out of bounds
+	 */
+	uncompressed_data_offset = 26;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          26,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test truncated bit stream (< 260 bytes)
+	 */
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          fwnt_test_lzxpress_huffman_compressed_data1,
+	          100,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          26,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test synthetic Huffman chunk error and boundary cases
+	 */
+	/* Over-subscribed Huffman table
+	 */
+	if( memory_set(
+	     chunk_data,
+	     0x11,
+	     260 ) == NULL )
+	{
+		goto on_error;
+	}
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          260,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          26,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Invalid Huffman code in bit stream
+	 */
+	if( memory_set(
+	     chunk_data,
+	     0,
+	     264 ) == NULL )
+	{
+		goto on_error;
+	}
+	chunk_data[ 0 ]   = 0x01;
+	chunk_data[ 256 ] = 0xff;
+	chunk_data[ 257 ] = 0xff;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          260,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          26,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* End-of-block marker with zero bit buffer
+	 */
+	chunk_data[ 256 ] = 0x00;
+	chunk_data[ 257 ] = 0x00;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          260,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          1,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 1 );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Compression offset out of bounds (symbol 256 at offset 0)
+	 */
+	chunk_data[ 128 ] = 0x01;
+	chunk_data[ 256 ] = 0x00;
+	chunk_data[ 257 ] = 0x80;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          260,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Compression size exceeding output buffer (literal + 3-byte match in 2-byte buffer)
+	 */
+	chunk_data[ 256 ] = 0x00;
+	chunk_data[ 257 ] = 0x40;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          260,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Truncated 1-byte, 2-byte, and 4-byte extended compression lengths (symbol 271)
+	 */
+	chunk_data[ 128 ] = 0x00;
+	chunk_data[ 135 ] = 0x10;
+	chunk_data[ 256 ] = 0x00;
+	chunk_data[ 257 ] = 0x40;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          260,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          300,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	chunk_data[ 260 ] = 0xff;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          261,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          300,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	chunk_data[ 261 ] = 0x00;
+	chunk_data[ 262 ] = 0x00;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          263,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          300,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Truncated compression offset bits (symbol 496 needing 15 bits)
+	 */
+	chunk_data[ 135 ] = 0x00;
+	chunk_data[ 248 ] = 0x01;
+	chunk_data[ 256 ] = 0x00;
+	chunk_data[ 257 ] = 0x00;
+	chunk_data[ 258 ] = 0x00;
+	chunk_data[ 259 ] = 0x20;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          chunk_data,
+	          260,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzxpress_huffman_decompress_chunk(
+	          bit_stream,
+	          uncompressed_data,
+	          32,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	result = libfwnt_bit_stream_free(
@@ -47415,7 +48315,9 @@ int main(
 	 NULL );
 #endif
 
-	/* TODO add tests for libfwnt_lzxpress_compress */
+	FWNT_TEST_RUN(
+	 "libfwnt_lzxpress_compress",
+	 fwnt_test_lzxpress_compress );
 
 	FWNT_TEST_RUN(
 	 "libfwnt_lzxpress_decompress",

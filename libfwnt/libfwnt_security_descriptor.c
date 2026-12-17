@@ -95,7 +95,10 @@ int libfwnt_security_descriptor_initialize(
 		 "%s: unable to clear security descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_security_descriptor );
+
+		return( -1 );
 	}
 	*security_descriptor = (libfwnt_security_descriptor_t *) internal_security_descriptor;
 
@@ -508,18 +511,18 @@ int libfwnt_security_descriptor_copy_from_byte_stream(
 				}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 				result = libfwnt_security_identifier_copy_to_utf16_string(
-					  internal_security_descriptor->owner_sid,
-					  (uint16_t *) sid_string,
-					  sid_string_size,
-					  0,
-					  error );
+				          internal_security_descriptor->owner_sid,
+				          (uint16_t *) sid_string,
+				          sid_string_size,
+				          0,
+				          error );
 #else
 				result = libfwnt_security_identifier_copy_to_utf8_string(
-					  internal_security_descriptor->owner_sid,
-					  (uint8_t *) sid_string,
-					  sid_string_size,
-					  0,
-					  error );
+				          internal_security_descriptor->owner_sid,
+				          (uint8_t *) sid_string,
+				          sid_string_size,
+				          0,
+				          error );
 #endif
 				if( result != 1 )
 				{
@@ -544,7 +547,7 @@ int libfwnt_security_descriptor_copy_from_byte_stream(
 			libcnotify_printf(
 			 "\n" );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	if( group_sid_offset != 0 )
 	{
@@ -642,18 +645,18 @@ int libfwnt_security_descriptor_copy_from_byte_stream(
 				}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 				result = libfwnt_security_identifier_copy_to_utf16_string(
-					  internal_security_descriptor->group_sid,
-					  (uint16_t *) sid_string,
-					  sid_string_size,
-					  0,
-					  error );
+				          internal_security_descriptor->group_sid,
+				          (uint16_t *) sid_string,
+				          sid_string_size,
+				          0,
+				          error );
 #else
 				result = libfwnt_security_identifier_copy_to_utf8_string(
-					  internal_security_descriptor->group_sid,
-					  (uint8_t *) sid_string,
-					  sid_string_size,
-					  0,
-					  error );
+				          internal_security_descriptor->group_sid,
+				          (uint8_t *) sid_string,
+				          sid_string_size,
+				          0,
+				          error );
 #endif
 				if( result != 1 )
 				{
@@ -678,7 +681,7 @@ int libfwnt_security_descriptor_copy_from_byte_stream(
 			libcnotify_printf(
 			 "\n" );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	if( system_acl_offset != 0 )
 	{
@@ -781,13 +784,13 @@ on_error:
 	if( internal_security_descriptor->discretionary_acl != NULL )
 	{
 		libfwnt_internal_access_control_list_free(
-		 (libfwnt_internal_access_control_list_t ** ) &( internal_security_descriptor->discretionary_acl ),
+		 (libfwnt_internal_access_control_list_t **) &( internal_security_descriptor->discretionary_acl ),
 		 NULL );
 	}
 	if( internal_security_descriptor->system_acl != NULL )
 	{
 		libfwnt_internal_access_control_list_free(
-		 (libfwnt_internal_access_control_list_t ** ) &( internal_security_descriptor->system_acl ),
+		 (libfwnt_internal_access_control_list_t **) &( internal_security_descriptor->system_acl ),
 		 NULL );
 	}
 	if( internal_security_descriptor->group_sid != NULL )

@@ -77,7 +77,7 @@ int libfwnt_error_sprint(
  */
 int libfwnt_error_backtrace_fprint(
      libfwnt_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

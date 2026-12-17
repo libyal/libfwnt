@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -284,8 +285,12 @@ on_error:
 int fwnt_test_security_descriptor_copy_from_byte_stream(
      void )
 {
+	uint8_t test_data[ 116 ];
+
 	libcerror_error_t *error                           = NULL;
+	libfwnt_access_control_list_t *access_control_list = NULL;
 	libfwnt_security_descriptor_t *security_descriptor = NULL;
+	libfwnt_security_identifier_t *security_identifier = NULL;
 	int result                                         = 0;
 
 	/* Initialize test
@@ -307,25 +312,7 @@ int fwnt_test_security_descriptor_copy_from_byte_stream(
 	 "error",
 	 error );
 
-	/* Test to copy security descriptor from byte stream
-	 */
-	result = libfwnt_security_descriptor_copy_from_byte_stream(
-	          security_descriptor,
-	          fwnt_test_security_descriptor_data1,
-	          116,
-	          LIBFWNT_ENDIAN_LITTLE,
-	          &error );
-
-	FWNT_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FWNT_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
+	/* Test error cases on fresh security descriptor
 	 */
 	result = libfwnt_security_descriptor_copy_from_byte_stream(
 	          NULL,
@@ -381,6 +368,9 @@ int fwnt_test_security_descriptor_copy_from_byte_stream(
 	 "error",
 	 error );
 
+	libcerror_error_free(
+	 &error );
+
 	result = libfwnt_security_descriptor_copy_from_byte_stream(
 	          security_descriptor,
 	          fwnt_test_security_descriptor_data1,
@@ -397,6 +387,30 @@ int fwnt_test_security_descriptor_copy_from_byte_stream(
 	 "error",
 	 error );
 
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          fwnt_test_security_descriptor_data1,
+	          116,
+	          (uint8_t) 'X',
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test owner SID offset out of bounds and invalid owner SID
+	 */
 	result = libfwnt_security_descriptor_copy_from_byte_stream(
 	          security_descriptor,
 	          fwnt_test_security_descriptor_data1,
@@ -419,8 +433,486 @@ int fwnt_test_security_descriptor_copy_from_byte_stream(
 	result = libfwnt_security_descriptor_copy_from_byte_stream(
 	          security_descriptor,
 	          fwnt_test_security_descriptor_data1,
+	          76,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test group SID offset out of bounds and invalid group SID
+	 */
+	if( memory_copy(
+	     test_data,
+	     fwnt_test_security_descriptor_data1,
+	     116 ) == NULL )
+	{
+		goto on_error;
+	}
+	test_data[ 8 ] = 0x04;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
 	          116,
-	          (uint8_t) 'X',
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          fwnt_test_security_descriptor_data1,
+	          104,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test system ACL offset out of bounds and invalid system ACL
+	 */
+	if( memory_copy(
+	     test_data,
+	     fwnt_test_security_descriptor_data1,
+	     116 ) == NULL )
+	{
+		goto on_error;
+	}
+	test_data[ 12 ] = 0x04;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	test_data[ 12 ] = 0x70;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test discretionary ACL offset out of bounds and invalid discretionary ACL
+	 */
+	if( memory_copy(
+	     test_data,
+	     fwnt_test_security_descriptor_data1,
+	     116 ) == NULL )
+	{
+		goto on_error;
+	}
+	test_data[ 12 ] = 0x14;
+	test_data[ 16 ] = 0x04;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	test_data[ 16 ] = 0x70;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test getters on empty security descriptor
+	 */
+	result = libfwnt_security_descriptor_get_owner(
+	          security_descriptor,
+	          &security_identifier,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwnt_security_descriptor_get_group(
+	          security_descriptor,
+	          &security_identifier,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwnt_security_descriptor_get_discretionary_acl(
+	          security_descriptor,
+	          &access_control_list,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwnt_security_descriptor_get_system_acl(
+	          security_descriptor,
+	          &access_control_list,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test valid copy with owner, group, system ACL, and discretionary ACL
+	 */
+	if( memory_copy(
+	     test_data,
+	     fwnt_test_security_descriptor_data1,
+	     116 ) == NULL )
+	{
+		goto on_error;
+	}
+	test_data[ 12 ] = 0x14;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test system ACL getter when set
+	 */
+	result = libfwnt_security_descriptor_get_system_acl(
+	          security_descriptor,
+	          &access_control_list,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "access_control_list",
+	 access_control_list );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwnt_access_control_list_free(
+	          &access_control_list,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwnt_security_descriptor_get_system_acl(
+	          security_descriptor,
+	          NULL,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test already-set owner SID error
+	 */
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          fwnt_test_security_descriptor_data1,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_security_descriptor_free(
+	          &security_descriptor,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test already-set group SID error
+	 */
+	result = libfwnt_security_descriptor_initialize(
+	          &security_descriptor,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	if( memory_copy(
+	     test_data,
+	     fwnt_test_security_descriptor_data1,
+	     116 ) == NULL )
+	{
+		goto on_error;
+	}
+	test_data[ 4 ]  = 0x00;
+	test_data[ 12 ] = 0x00;
+	test_data[ 16 ] = 0x00;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_security_descriptor_free(
+	          &security_descriptor,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test already-set system ACL error
+	 */
+	result = libfwnt_security_descriptor_initialize(
+	          &security_descriptor,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	test_data[ 8 ]  = 0x00;
+	test_data[ 12 ] = 0x14;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_security_descriptor_free(
+	          &security_descriptor,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test already-set discretionary ACL error
+	 */
+	result = libfwnt_security_descriptor_initialize(
+	          &security_descriptor,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	test_data[ 12 ] = 0x00;
+	test_data[ 16 ] = 0x14;
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_security_descriptor_copy_from_byte_stream(
+	          security_descriptor,
+	          test_data,
+	          116,
+	          LIBFWNT_ENDIAN_LITTLE,
 	          &error );
 
 	FWNT_TEST_ASSERT_EQUAL_INT(
@@ -564,6 +1056,27 @@ int fwnt_test_security_descriptor_get_owner(
 
 		libcerror_error_free(
 		 &error );
+
+		owner = (libfwnt_security_identifier_t *) 0x12345678UL;
+
+		result = libfwnt_security_descriptor_get_owner(
+		          security_descriptor,
+		          &owner,
+		          &error );
+
+		owner = NULL;
+
+		FWNT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWNT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
 	}
 	return( 1 );
 
@@ -675,6 +1188,27 @@ int fwnt_test_security_descriptor_get_group(
 
 		libcerror_error_free(
 		 &error );
+
+		group = (libfwnt_security_identifier_t *) 0x12345678UL;
+
+		result = libfwnt_security_descriptor_get_group(
+		          security_descriptor,
+		          &group,
+		          &error );
+
+		group = NULL;
+
+		FWNT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWNT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
 	}
 	return( 1 );
 
@@ -779,6 +1313,27 @@ int fwnt_test_security_descriptor_get_discretionary_acl(
 		FWNT_TEST_ASSERT_IS_NULL(
 		 "discretionary_acl",
 		 discretionary_acl );
+
+		FWNT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		discretionary_acl = (libfwnt_access_control_list_t *) 0x12345678UL;
+
+		result = libfwnt_security_descriptor_get_discretionary_acl(
+		          security_descriptor,
+		          &discretionary_acl,
+		          &error );
+
+		discretionary_acl = NULL;
+
+		FWNT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
 
 		FWNT_TEST_ASSERT_IS_NOT_NULL(
 		 "error",
@@ -898,6 +1453,27 @@ int fwnt_test_security_descriptor_get_system_acl(
 		libcerror_error_free(
 		 &error );
 	}
+	system_acl = (libfwnt_access_control_list_t *) 0x12345678UL;
+
+	result = libfwnt_security_descriptor_get_system_acl(
+	          security_descriptor,
+	          &system_acl,
+	          &error );
+
+	system_acl = NULL;
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:

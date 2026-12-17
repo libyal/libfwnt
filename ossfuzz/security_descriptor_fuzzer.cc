@@ -31,17 +31,15 @@ extern "C" {
 /* Retrieves the entries of the access control list
  */
 static void inspect_access_control_list(
-           libfwnt_access_control_list_t *access_control_list )
+             libfwnt_access_control_list_t *access_control_list )
 {
-	libfwnt_access_control_entry_t *access_control_entry  = NULL;
-	libfwnt_security_identifier_t *security_identifier = NULL;
-
-	uint8_t type     = 0;
-	uint8_t flags    = 0;
-	uint32_t access_mask = 0;
-
-	int number_of_entries = 0;
-	int entry_index       = 0;
+	libfwnt_access_control_entry_t *access_control_entry = NULL;
+	libfwnt_security_identifier_t *security_identifier   = NULL;
+	uint32_t access_mask                                 = 0;
+	uint8_t flags                                        = 0;
+	uint8_t type                                         = 0;
+	int entry_index                                      = 0;
+	int number_of_entries                                = 0;
 
 	if( access_control_list == NULL )
 	{

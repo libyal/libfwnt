@@ -88,7 +88,10 @@ int libfwnt_security_identifier_initialize(
 		 "%s: unable to clear security identifier.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_security_identifier );
+
+		return( -1 );
 	}
 	*security_identifier = (libfwnt_security_identifier_t *) internal_security_identifier;
 
@@ -448,7 +451,7 @@ int libfwnt_security_identifier_copy_to_utf8_string_with_index(
      libcerror_error_t **error )
 {
 	libfwnt_internal_security_identifier_t *internal_security_identifier = NULL;
-	static char *function                                                = "libfwnt_security_identifier_copy_to_utf8_string";
+	static char *function                                                = "libfwnt_security_identifier_copy_to_utf8_string_with_index";
 	size_t string_index                                                  = 0;
 	size_t value_string_index                                            = 0;
 	size_t value_string_length                                           = 0;
@@ -670,7 +673,7 @@ int libfwnt_security_identifier_copy_to_utf16_string(
      uint32_t string_format_flags,
      libcerror_error_t **error )
 {
-	static char *function    = "libfwnt_security_identifier_copy_to_utf16_string";
+	static char *function     = "libfwnt_security_identifier_copy_to_utf16_string";
 	size_t utf16_string_index = 0;
 
 	if( libfwnt_security_identifier_copy_to_utf16_string_with_index(
@@ -706,7 +709,7 @@ int libfwnt_security_identifier_copy_to_utf16_string_with_index(
      libcerror_error_t **error )
 {
 	libfwnt_internal_security_identifier_t *internal_security_identifier = NULL;
-	static char *function                                                = "libfwnt_security_identifier_copy_to_utf16_string";
+	static char *function                                                = "libfwnt_security_identifier_copy_to_utf16_string_with_index";
 	size_t string_index                                                  = 0;
 	size_t value_string_index                                            = 0;
 	size_t value_string_length                                           = 0;
@@ -928,7 +931,7 @@ int libfwnt_security_identifier_copy_to_utf32_string(
      uint32_t string_format_flags,
      libcerror_error_t **error )
 {
-	static char *function    = "libfwnt_security_identifier_copy_to_utf32_string";
+	static char *function     = "libfwnt_security_identifier_copy_to_utf32_string";
 	size_t utf32_string_index = 0;
 
 	if( libfwnt_security_identifier_copy_to_utf32_string_with_index(

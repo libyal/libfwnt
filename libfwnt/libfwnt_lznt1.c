@@ -175,7 +175,7 @@ int libfwnt_lznt1_decompress_chunk(
 			libcnotify_printf(
 			 "\n" );
 		}
-#endif /* #if defined( HAVE_DEBUG_OUTPUT ) */
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
 		safe_compressed_data_offset += 1;
 		compression_chunk_size      -= 1;
@@ -242,7 +242,7 @@ int libfwnt_lznt1_decompress_chunk(
 					libcnotify_printf(
 					 "\n" );
 				}
-#endif /* #if defined( HAVE_DEBUG_OUTPUT ) */
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
 				safe_compressed_data_offset += 2;
 				compression_chunk_size      -= 2;

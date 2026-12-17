@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -30,9 +30,12 @@
 
 #include "fwnt_test_libcerror.h"
 #include "fwnt_test_libcnotify.h"
+#include "fwnt_test_libfwnt.h"
 #include "fwnt_test_macros.h"
 #include "fwnt_test_unused.h"
 
+#include "../libfwnt/libfwnt_bit_stream.h"
+#include "../libfwnt/libfwnt_huffman_tree.h"
 #include "../libfwnt/libfwnt_lzx.h"
 
 /* Define to make fwnt_test_lzx generate verbose output
@@ -3487,6 +3490,1251 @@ uint8_t fwnt_test_lzx_uncompressed_data2[ 10752 ] = {
 
 #if defined( __GNUC__ ) && !defined( LIBFWNT_DLL_IMPORT )
 
+/* Tests the libfwnt_lzx_read_huffman_code_sizes function
+ * Returns 1 if successful or 0 if not
+ */
+int fwnt_test_lzx_read_huffman_code_sizes(
+     void )
+{
+	uint8_t code_size_array[ 64 ];
+
+	uint8_t oversubscribed_precode_data[ 10 ] = {
+		0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11 };
+
+	/* Pre-codes: sym 17=1 (0), sym 18=2 (10), sym 19=2 (11)
+	 */
+	uint8_t precode_stream[ 12 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x22, 0x01, 0x00, 0x00 };
+
+	/* Incomplete pre-codes: sym 19=1 (0), bit 1 is invalid
+	 */
+	uint8_t incomplete_precode_stream[ 12 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0xff, 0xff };
+
+	libcerror_error_t *error         = NULL;
+	libfwnt_bit_stream_t *bit_stream = NULL;
+	int result                       = 0;
+
+	if( memory_set(
+	     code_size_array,
+	     0,
+	     64 ) == NULL )
+	{
+		goto on_error;
+	}
+	/* Test regular case with times_to_repeat clamped to remaining code sizes
+	 */
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          precode_stream,
+	          12,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_read_huffman_code_sizes(
+	          bit_stream,
+	          code_size_array,
+	          2,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases: NULL bit stream
+	 */
+	result = libfwnt_lzx_read_huffman_code_sizes(
+	          NULL,
+	          code_size_array,
+	          2,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test over-subscribed pre-codes
+	 */
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          oversubscribed_precode_data,
+	          10,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_read_huffman_code_sizes(
+	          bit_stream,
+	          code_size_array,
+	          2,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test invalid Huffman code in pre-codes symbol stream (bit 1 unmapped)
+	 */
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          incomplete_precode_stream,
+	          12,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_read_huffman_code_sizes(
+	          bit_stream,
+	          code_size_array,
+	          2,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test symbol 19 with invalid next symbol (bit 0 = sym 19, bit 0 = repeat, bit 1 = invalid)
+	 */
+	incomplete_precode_stream[ 10 ] = 0x00;
+	incomplete_precode_stream[ 11 ] = 0x20;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          incomplete_precode_stream,
+	          12,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_read_huffman_code_sizes(
+	          bit_stream,
+	          code_size_array,
+	          20,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test symbol 19 with out-of-bounds next symbol (18 > 17)
+	 */
+	precode_stream[ 10 ] = 0x00;
+	precode_stream[ 11 ] = 0xd0;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          precode_stream,
+	          12,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_read_huffman_code_sizes(
+	          bit_stream,
+	          code_size_array,
+	          20,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		libfwnt_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfwnt_lzx_build_main_huffman_tree function
+ * Returns 1 if successful or 0 if not
+ */
+int fwnt_test_lzx_build_main_huffman_tree(
+     void )
+{
+	uint8_t code_size_array[ 256 + 240 ];
+
+	/* Pre-codes: sym 18=1 (code 0), 8 repetitions of (0 + 01100 = 32 zeros) = 48 bits = 6 bytes
+	 * Total 16 bytes per read_huffman_code_sizes call (aligned to 16-bit word boundary)
+	 */
+	uint8_t stream_data[ 32 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00,
+		0xc3, 0x30, 0x30, 0x0c, 0x0c, 0xc3,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00,
+		0xc3, 0x30, 0x30, 0x0c, 0x0c, 0xc3 };
+
+	libcerror_error_t *error             = NULL;
+	libfwnt_bit_stream_t *bit_stream     = NULL;
+	libfwnt_huffman_tree_t *huffman_tree = NULL;
+	int result                           = 0;
+
+	if( memory_set(
+	     code_size_array,
+	     0,
+	     256 + 240 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libfwnt_huffman_tree_initialize(
+	          &huffman_tree,
+	          256 + 240,
+	          16,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases: NULL bit stream (fails 1st read_huffman_code_sizes)
+	 */
+	result = libfwnt_lzx_build_main_huffman_tree(
+	          NULL,
+	          code_size_array,
+	          huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test NULL huffman_tree (fails libfwnt_huffman_tree_build)
+	 */
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          stream_data,
+	          32,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_build_main_huffman_tree(
+	          bit_stream,
+	          code_size_array,
+	          NULL,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test invalid second half (over-subscribed pre-codes after first 256 code sizes)
+	 */
+	if( memory_set(
+	     &( stream_data[ 16 ] ),
+	     0x11,
+	     10 ) == NULL )
+	{
+		goto on_error;
+	}
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          stream_data,
+	          32,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_build_main_huffman_tree(
+	          bit_stream,
+	          code_size_array,
+	          huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_free(
+	          &huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		libfwnt_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	if( huffman_tree != NULL )
+	{
+		libfwnt_huffman_tree_free(
+		 &huffman_tree,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfwnt_lzx_build_lengths_huffman_tree function
+ * Returns 1 if successful or 0 if not
+ */
+int fwnt_test_lzx_build_lengths_huffman_tree(
+     void )
+{
+	uint8_t code_size_array[ 249 ];
+	uint8_t stream_data[ 20 ];
+
+	libcerror_error_t *error             = NULL;
+	libfwnt_bit_stream_t *bit_stream     = NULL;
+	libfwnt_huffman_tree_t *huffman_tree = NULL;
+	int result                           = 0;
+
+	if( memory_set(
+	     code_size_array,
+	     0,
+	     249 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     stream_data,
+	     0,
+	     20 ) == NULL )
+	{
+		goto on_error;
+	}
+	stream_data[ 8 ] = 0x10;
+
+	result = libfwnt_huffman_tree_initialize(
+	          &huffman_tree,
+	          249,
+	          16,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test NULL bit stream
+	 */
+	result = libfwnt_lzx_build_lengths_huffman_tree(
+	          NULL,
+	          code_size_array,
+	          huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test NULL huffman_tree
+	 */
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          stream_data,
+	          20,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_build_lengths_huffman_tree(
+	          bit_stream,
+	          code_size_array,
+	          NULL,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_free(
+	          &huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		libfwnt_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	if( huffman_tree != NULL )
+	{
+		libfwnt_huffman_tree_free(
+		 &huffman_tree,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfwnt_lzx_build_aligned_offsets_huffman_tree function
+ * Returns 1 if successful or 0 if not
+ */
+int fwnt_test_lzx_build_aligned_offsets_huffman_tree(
+     void )
+{
+	uint8_t code_size_array[ 8 ];
+
+	uint8_t valid_stream_data[ 4 ] = {
+		0x92, 0x49, 0x24, 0x00 };
+
+	libcerror_error_t *error             = NULL;
+	libfwnt_bit_stream_t *bit_stream     = NULL;
+	libfwnt_huffman_tree_t *huffman_tree = NULL;
+	int result                           = 0;
+
+	result = libfwnt_huffman_tree_initialize(
+	          &huffman_tree,
+	          256,
+	          16,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test NULL bit stream
+	 */
+	result = libfwnt_lzx_build_aligned_offsets_huffman_tree(
+	          NULL,
+	          code_size_array,
+	          huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test NULL huffman_tree
+	 */
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          valid_stream_data,
+	          4,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_lzx_build_aligned_offsets_huffman_tree(
+	          bit_stream,
+	          code_size_array,
+	          NULL,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_free(
+	          &huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		libfwnt_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	if( huffman_tree != NULL )
+	{
+		libfwnt_huffman_tree_free(
+		 &huffman_tree,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfwnt_lzx_decode_huffman function
+ * Returns 1 if successful or 0 if not
+ */
+int fwnt_test_lzx_decode_huffman(
+     void )
+{
+	uint8_t aligned_code_sizes[ 8 ];
+	uint8_t main_code_sizes[ 256 + 240 ];
+	uint8_t uncompressed_data[ 32 ];
+	uint8_t stream_data[ 4 ];
+
+	uint32_t recent_compression_offsets[ 3 ]             = { 1, 1, 1 };
+
+	libcerror_error_t *error                             = NULL;
+	libfwnt_bit_stream_t *bit_stream                     = NULL;
+	libfwnt_huffman_tree_t *aligned_offsets_huffman_tree = NULL;
+	libfwnt_huffman_tree_t *main_huffman_tree            = NULL;
+	size_t uncompressed_data_offset                      = 0;
+	int result                                           = 0;
+
+	if( memory_set(
+	     main_code_sizes,
+	     0,
+	     256 + 240 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     aligned_code_sizes,
+	     0,
+	     8 ) == NULL )
+	{
+		goto on_error;
+	}
+	/* Main tree:
+	 * sym 65 ('A'): len 2 (00)
+	 * sym 256+7=263 (slot 0, size 7 -> needs lengths tree): len 2 (01)
+	 * sym 256+8*8=320 (slot 8, size 0 -> needs footer + aligned offset): len 2 (10)
+	 * sym 256 (slot 0, size 0 -> offset 1, size 2): len 2 (11)
+	 */
+	main_code_sizes[ 65 ]  = 2;
+	main_code_sizes[ 256 ] = 2;
+	main_code_sizes[ 263 ] = 2;
+	main_code_sizes[ 320 ] = 2;
+
+	aligned_code_sizes[ 0 ] = 1;
+
+	result = libfwnt_huffman_tree_initialize(
+	          &main_huffman_tree,
+	          256 + 240,
+	          16,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_build(
+	          main_huffman_tree,
+	          main_code_sizes,
+	          256 + 240,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_initialize(
+	          &aligned_offsets_huffman_tree,
+	          8,
+	          16,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_build(
+	          aligned_offsets_huffman_tree,
+	          aligned_code_sizes,
+	          8,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	stream_data[ 0 ] = 0x00;
+	stream_data[ 1 ] = 0x00;
+	stream_data[ 2 ] = 0x00;
+	stream_data[ 3 ] = 0x00;
+
+	result = libfwnt_bit_stream_initialize(
+	          &bit_stream,
+	          stream_data,
+	          2,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test argument validation errors
+	 */
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          main_huffman_tree,
+	          NULL,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          32,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          main_huffman_tree,
+	          NULL,
+	          NULL,
+	          recent_compression_offsets,
+	          NULL,
+	          32,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          main_huffman_tree,
+	          NULL,
+	          NULL,
+	          recent_compression_offsets,
+	          uncompressed_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          main_huffman_tree,
+	          NULL,
+	          NULL,
+	          recent_compression_offsets,
+	          uncompressed_data,
+	          32,
+	          NULL,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test NULL main_huffman_tree
+	 */
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          NULL,
+	          NULL,
+	          NULL,
+	          recent_compression_offsets,
+	          uncompressed_data,
+	          32,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test literal overflow (data_offset >= uncompressed_data_size)
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          main_huffman_tree,
+	          NULL,
+	          NULL,
+	          recent_compression_offsets,
+	          uncompressed_data,
+	          0,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test lengths_huffman_tree failure (sym 263 = code 10, word 0x8000)
+	 */
+	bit_stream->byte_stream_offset = 0;
+	bit_stream->bit_buffer         = 0;
+	bit_stream->bit_buffer_size    = 0;
+	stream_data[ 0 ]               = 0x00;
+	stream_data[ 1 ]               = 0x80;
+	uncompressed_data_offset       = 0;
+
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          main_huffman_tree,
+	          NULL,
+	          NULL,
+	          recent_compression_offsets,
+	          uncompressed_data,
+	          32,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test compression_offset > data_offset (sym 256 = code 01, word 0x4000 at offset 0)
+	 */
+	bit_stream->byte_stream_offset = 0;
+	bit_stream->bit_buffer         = 0;
+	bit_stream->bit_buffer_size    = 0;
+	stream_data[ 0 ]               = 0x00;
+	stream_data[ 1 ]               = 0x40;
+	uncompressed_data_offset       = 0;
+
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          main_huffman_tree,
+	          NULL,
+	          NULL,
+	          recent_compression_offsets,
+	          uncompressed_data,
+	          32,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test match overflow (literal 'A' (00) + sym 256 (01) = 3 bytes in 2-byte buffer)
+	 */
+	bit_stream->byte_stream_offset = 0;
+	bit_stream->bit_buffer         = 0;
+	bit_stream->bit_buffer_size    = 0;
+	stream_data[ 0 ]               = 0x00;
+	stream_data[ 1 ]               = 0x10;
+	uncompressed_data_offset       = 0;
+
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          4,
+	          main_huffman_tree,
+	          NULL,
+	          NULL,
+	          recent_compression_offsets,
+	          uncompressed_data,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test aligned offset tree failure (sym 320 = 11, 0 footer bits, next bit 1 is invalid in aligned tree)
+	 */
+	bit_stream->byte_stream_offset = 0;
+	bit_stream->bit_buffer         = 0;
+	bit_stream->bit_buffer_size    = 0;
+	stream_data[ 0 ]               = 0x00;
+	stream_data[ 1 ]               = 0xe0;
+	uncompressed_data_offset       = 0;
+
+	result = libfwnt_lzx_decode_huffman(
+	          bit_stream,
+	          16,
+	          main_huffman_tree,
+	          NULL,
+	          aligned_offsets_huffman_tree,
+	          recent_compression_offsets,
+	          uncompressed_data,
+	          32,
+	          &uncompressed_data_offset,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfwnt_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_free(
+	          &aligned_offsets_huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwnt_huffman_tree_free(
+	          &main_huffman_tree,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		libfwnt_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	if( aligned_offsets_huffman_tree != NULL )
+	{
+		libfwnt_huffman_tree_free(
+		 &aligned_offsets_huffman_tree,
+		 NULL );
+	}
+	if( main_huffman_tree != NULL )
+	{
+		libfwnt_huffman_tree_free(
+		 &main_huffman_tree,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfwnt_lzx_decompress_adjust_call_instructions function
+ * Returns 1 if successful or 0 if not
+ */
+int fwnt_test_lzx_decompress_adjust_call_instructions(
+     void )
+{
+	uint8_t call_data[ 16 ] = {
+		0x00, 0x00, 0xe8, 0xff, 0xff, 0xff, 0xff, 0xe8, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular case with both negative and positive call offsets
+	 */
+	result = libfwnt_lzx_decompress_adjust_call_instructions(
+	          call_data,
+	          16,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfwnt_lzx_decompress_adjust_call_instructions(
+	          NULL,
+	          16,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzx_decompress_adjust_call_instructions(
+	          call_data,
+	          4,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzx_decompress_adjust_call_instructions(
+	          call_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFWNT_DLL_IMPORT ) */
 
 /* Tests the libfwnt_lzx_decompress function
@@ -3495,6 +4743,34 @@ uint8_t fwnt_test_lzx_uncompressed_data2[ 10752 ] = {
 int fwnt_test_lzx_decompress(
      void )
 {
+	uint8_t uncompressed_block_data[ 24 ] = {
+		0x00, 0x60, 0x00, 0x80,
+		0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+		'T', 'e', 's', 't', 'D', 'a', 't', 'a' };
+
+	uint8_t uncompressed_default_size_block[ 22 ] = {
+		0x00, 0x70,
+		0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+		'T', 'e', 's', 't', 'D', 'a', 't', 'a' };
+
+	uint8_t bad_r_block_data[ 24 ] = {
+		0x00, 0x60, 0x00, 0x80,
+		0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+		'T', 'e', 's', 't', 'D', 'a', 't', 'a' };
+
+	uint8_t invalid_block_type[ 4 ] = {
+		0x00, 0x00, 0x00, 0x00 };
+
+	/* Aligned block (010) + default size (1) + 8 over-subscribed 3-bit code sizes (001 x 8)
+	 */
+	uint8_t invalid_aligned_block[ 4 ] = {
+		0x49, 0x52, 0x00, 0x24 };
+
+	/* Verbatim block (001) + default size (1) + over-subscribed pre-codes (0x11)
+	 */
+	uint8_t invalid_verbatim_block[ 12 ] = {
+		0x11, 0x31, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11 };
+
 	libcerror_error_t *error      = NULL;
 	uint8_t *uncompressed_data    = NULL;
 	size_t uncompressed_data_size = 0;
@@ -3576,6 +4852,66 @@ int fwnt_test_lzx_decompress(
 	 "result",
 	 result,
 	 0 );
+
+	/* Test uncompressed block with explicit 16-bit block size
+	 */
+	uncompressed_data_size = 32768;
+
+	result = libfwnt_lzx_decompress(
+	          uncompressed_block_data,
+	          24,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 8 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "TestData",
+	          8 );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test uncompressed block with default 32768 block size flag clamped to remaining input
+	 */
+	uncompressed_data_size = 32768;
+
+	result = libfwnt_lzx_decompress(
+	          uncompressed_default_size_block,
+	          22,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 8 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
@@ -3678,6 +5014,218 @@ int fwnt_test_lzx_decompress(
 	libcerror_error_free(
 	 &error );
 
+	/* Test output size of 0 (triggers loop break and call adjustment size error)
+	 */
+	uncompressed_data_size = 0;
+
+	result = libfwnt_lzx_decompress(
+	          uncompressed_block_data,
+	          24,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsupported block type and invalid Huffman blocks
+	 */
+	uncompressed_data_size = 32768;
+
+	result = libfwnt_lzx_decompress(
+	          invalid_block_type,
+	          4,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzx_decompress(
+	          invalid_aligned_block,
+	          4,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzx_decompress(
+	          invalid_verbatim_block,
+	          12,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test uncompressed block errors: < 12 bytes, R0==0, R1==0, R2==0, output too small
+	 */
+	result = libfwnt_lzx_decompress(
+	          uncompressed_block_data,
+	          4,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwnt_lzx_decompress(
+	          bad_r_block_data,
+	          24,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	bad_r_block_data[ 4 ] = 0x01;
+	bad_r_block_data[ 8 ] = 0x00;
+
+	result = libfwnt_lzx_decompress(
+	          bad_r_block_data,
+	          24,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	bad_r_block_data[ 8 ]  = 0x01;
+	bad_r_block_data[ 12 ] = 0x00;
+
+	result = libfwnt_lzx_decompress(
+	          bad_r_block_data,
+	          24,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 4;
+
+	result = libfwnt_lzx_decompress(
+	          uncompressed_block_data,
+	          24,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test output buffer too small during Huffman block decode
+	 */
+	uncompressed_data_size = 10;
+
+	result = libfwnt_lzx_decompress(
+	          fwnt_test_lzx_compressed_data1,
+	          7520,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	memory_free(
@@ -3719,15 +5267,29 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBFWNT_DLL_IMPORT )
 
-	/* TODO add test for lzx_read_huffman_code_sizes */
+	FWNT_TEST_RUN(
+	 "libfwnt_lzx_read_huffman_code_sizes",
+	 fwnt_test_lzx_read_huffman_code_sizes );
 
-	/* TODO add test for lzx_build_main_huffman_tree */
+	FWNT_TEST_RUN(
+	 "libfwnt_lzx_build_main_huffman_tree",
+	 fwnt_test_lzx_build_main_huffman_tree );
 
-	/* TODO add test for lzx_build_lengths_huffman_tree */
+	FWNT_TEST_RUN(
+	 "libfwnt_lzx_build_lengths_huffman_tree",
+	 fwnt_test_lzx_build_lengths_huffman_tree );
 
-	/* TODO add test for lzx_build_aligned_offsets_huffman_tree */
+	FWNT_TEST_RUN(
+	 "libfwnt_lzx_build_aligned_offsets_huffman_tree",
+	 fwnt_test_lzx_build_aligned_offsets_huffman_tree );
 
-	/* TODO add test for lzx_decode_huffman */
+	FWNT_TEST_RUN(
+	 "libfwnt_lzx_decode_huffman",
+	 fwnt_test_lzx_decode_huffman );
+
+	FWNT_TEST_RUN(
+	 "libfwnt_lzx_decompress_adjust_call_instructions",
+	 fwnt_test_lzx_decompress_adjust_call_instructions );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFWNT_DLL_IMPORT ) */
 

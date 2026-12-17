@@ -467,7 +467,7 @@ data size for the last chunk.
 
 The encoded bit-stream is stored in 16-bit little-endian integers, where bit
 values are stored front-to-back. So that the most-significant bit (MSB) of the
-first 16-bit integer is the first bit in the stream. 
+first 16-bit integer is the first bit in the stream.
 
 == External Links
 

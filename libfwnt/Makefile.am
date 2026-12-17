@@ -17,11 +17,11 @@ libfwnt_la_SOURCES = \
 	libfwnt_bit_stream.c libfwnt_bit_stream.h \
 	libfwnt_debug.c libfwnt_debug.h \
 	libfwnt_definitions.h \
-	libfwnt_extern.h \
 	libfwnt_error.c libfwnt_error.h \
+	libfwnt_extern.h \
 	libfwnt_huffman_tree.c libfwnt_huffman_tree.h \
-	libfwnt_libcerror.h \
 	libfwnt_libcdata.h \
+	libfwnt_libcerror.h \
 	libfwnt_libcnotify.h \
 	libfwnt_locale_identifier.c libfwnt_locale_identifier.h \
 	libfwnt_lznt1.c libfwnt_lznt1.h \

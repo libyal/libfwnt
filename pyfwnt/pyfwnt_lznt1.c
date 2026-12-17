@@ -78,7 +78,8 @@ PyObject *pyfwnt_lznt1_decompress(
 
 		return( NULL );
 	}
-/* TODO allow uncompressed_data_size to be 0 and estimate uncompressed data size */
+	/* TODO allow uncompressed_data_size to be 0 and estimate uncompressed data size
+	 */
 
 #if PY_MAJOR_VERSION >= 3
 	compressed_data = PyBytes_AsString(

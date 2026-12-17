@@ -31,4 +31,4 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [access_control_entry access_control_list bit_stream error huffman_tree lznt1 lzx lzxpress notify security_descriptor security_identifier support])
+  [access_control_entry access_control_list bit_stream error huffman_tree locale_identifier lznt1 lzx lzxpress notify security_descriptor security_identifier support])

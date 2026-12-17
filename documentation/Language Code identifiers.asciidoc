@@ -4,7 +4,7 @@
 :toclevels: 4
 
 == The Language Code Identifier (LCID) structure
-The Language Code Identifier (LCID) structure is used to define languages. 
+The Language Code Identifier (LCID) structure is used to define languages.
 
 This structure is 32-bits of size and consists of:
 

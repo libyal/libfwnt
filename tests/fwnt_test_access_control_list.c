@@ -347,25 +347,7 @@ int fwnt_test_access_control_list_copy_from_byte_stream(
 	 "error",
 	 error );
 
-	/* Test to copy security descriptor from byte stream
-	 */
-	result = libfwnt_access_control_list_copy_from_byte_stream(
-	          access_control_list,
-	          fwnt_test_access_control_list_data1,
-	          52,
-	          LIBFWNT_ENDIAN_LITTLE,
-	          &error );
-
-	FWNT_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FWNT_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
+	/* Test error cases on fresh access control list
 	 */
 	result = libfwnt_access_control_list_copy_from_byte_stream(
 	          NULL,
@@ -421,26 +403,13 @@ int fwnt_test_access_control_list_copy_from_byte_stream(
 	 "error",
 	 error );
 
+	libcerror_error_free(
+	 &error );
+
 	result = libfwnt_access_control_list_copy_from_byte_stream(
 	          access_control_list,
 	          fwnt_test_access_control_list_data1,
 	          (size_t) SSIZE_MAX + 1,
-	          LIBFWNT_ENDIAN_LITTLE,
-	          &error );
-
-	FWNT_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FWNT_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	result = libfwnt_access_control_list_copy_from_byte_stream(
-	          access_control_list,
-	          fwnt_test_access_control_list_data1,
-	          8,
 	          LIBFWNT_ENDIAN_LITTLE,
 	          &error );
 
@@ -461,6 +430,87 @@ int fwnt_test_access_control_list_copy_from_byte_stream(
 	          fwnt_test_access_control_list_data1,
 	          52,
 	          (uint8_t) 'X',
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test truncated ACL with entries
+	 */
+	result = libfwnt_access_control_list_copy_from_byte_stream(
+	          access_control_list,
+	          fwnt_test_access_control_list_data1,
+	          8,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test truncated second ACE
+	 */
+	result = libfwnt_access_control_list_copy_from_byte_stream(
+	          access_control_list,
+	          fwnt_test_access_control_list_data1,
+	          32,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWNT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test to copy access control list from byte stream
+	 */
+	result = libfwnt_access_control_list_copy_from_byte_stream(
+	          access_control_list,
+	          fwnt_test_access_control_list_data1,
+	          52,
+	          LIBFWNT_ENDIAN_LITTLE,
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test already-set entries array error
+	 */
+	result = libfwnt_access_control_list_copy_from_byte_stream(
+	          access_control_list,
+	          fwnt_test_access_control_list_data1,
+	          52,
+	          LIBFWNT_ENDIAN_LITTLE,
 	          &error );
 
 	FWNT_TEST_ASSERT_EQUAL_INT(
