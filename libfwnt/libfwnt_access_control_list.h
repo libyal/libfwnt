@@ -1,5 +1,5 @@
 /*
- * Windows NT Access Contol List (ACL) functions
+ * Windows NT Access Control List (ACL) functions
  *
  * Copyright (C) 2009-2026, Joachim Metz <joachim.metz@gmail.com>
  *

@@ -1,5 +1,5 @@
 /*
- * Windows NT Access Contol Entry (ACE) functions
+ * Windows NT Access Control Entry (ACE) functions
  *
  * Copyright (C) 2009-2026, Joachim Metz <joachim.metz@gmail.com>
  *

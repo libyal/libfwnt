@@ -352,7 +352,7 @@ A LZXPRESS chunk consists of:
 * compression indicator (or bitmask)
 * compressed data
 
-==== LZXPRESS compression indictor
+==== LZXPRESS compression indicator
 
 [cols="1,1,1,5",options="header"]
 |===
