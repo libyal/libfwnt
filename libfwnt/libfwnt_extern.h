@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2009-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2009-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -26,14 +26,14 @@
 
 #if !defined( __CYGWIN__ ) && !defined( _WIN32 ) && defined( __has_attribute )
 #if __has_attribute( visibility )
-#define LIBFWNT_INTERNAL	__attribute__((visibility("hidden"))) extern
+#define LIBFWNT_INTERNAL			__attribute__((visibility("hidden"))) extern
 
 #else
-#define LIBFWNT_INTERNAL	extern
+#define LIBFWNT_INTERNAL			extern
 
 #endif /* __has_attribute( visibility ) */
 #else
-#define LIBFWNT_INTERNAL	extern
+#define LIBFWNT_INTERNAL			extern
 
 #endif /* !defined( __CYGWIN__ ) && !defined( _WIN32 ) && defined( __has_attribute ) */
 
@@ -44,10 +44,23 @@
 #include <libfwnt/extern.h>
 
 #else
-#define LIBFWNT_EXTERN		/* extern */
-#define LIBFWNT_EXTERN_VARIABLE	LIBFWNT_INTERNAL
+#define LIBFWNT_EXTERN			/* extern */
+#define LIBFWNT_EXTERN_VARIABLE		LIBFWNT_INTERNAL
 
 #endif /* !defined( HAVE_LOCAL_LIBFWNT ) */
+
+#if defined( __clang__ ) && defined( __has_attribute )
+#if __has_attribute( ownership_holds )
+#define LIBFWNT_HOLDS_OWNERSHIP( index )	__attribute__((ownership_holds(malloc, index)))
+
+#else
+#define LIBFWNT_HOLDS_OWNERSHIP( index )
+
+#endif /* __has_attribute( ownership_holds ) */
+#else
+#define LIBFWNT_HOLDS_OWNERSHIP( index )
+
+#endif /* defined( __clang__ ) && defined( __has_attribute ) */
 
 #endif /* !defined( _LIBFWNT_INTERNAL_EXTERN_H ) */
 

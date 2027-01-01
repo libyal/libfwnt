@@ -1,7 +1,7 @@
 /*
  * Library notification functions test program
  *
- * Copyright (C) 2009-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2009-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -23,6 +23,20 @@
 #include <file_stream.h>
 #include <types.h>
 
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
+#if !defined( __USE_GNU )
+#define __USE_GNU
+#define FWNT_TEST_DEFINITION_GNU
+#endif
+
+#include <dlfcn.h>
+
+#if defined( FWNT_TEST_DEFINITION_GNU )
+#undef __USE_GNU
+#undef FWNT_TEST_DEFINITION_GNU
+#endif
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
+
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
@@ -31,6 +45,52 @@
 #include "fwnt_test_libfwnt.h"
 #include "fwnt_test_macros.h"
 #include "fwnt_test_unused.h"
+
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && !defined( LIBFWNT_DLL_IMPORT )
+#define HAVE_FWNT_TEST_FUNCTION_HOOK	1
+#endif
+
+#if defined( HAVE_FWNT_TEST_FUNCTION_HOOK )
+
+static int (*fwnt_test_real_fclose)( FILE * ) = NULL;
+int fwnt_test_fclose_attempts_before_fail     = -1;
+
+/* Custom fclose for testing error cases
+ * Returns 0 if successful or EOF on error
+ */
+int fclose(
+     FILE *stream )
+{
+	int result = 0;
+
+	if( fwnt_test_real_fclose == NULL )
+	{
+		fwnt_test_real_fclose = dlsym(
+		                         RTLD_NEXT,
+		                         "fclose" );
+
+		if( fwnt_test_real_fclose == NULL )
+		{
+			return( EOF );
+		}
+	}
+	if( fwnt_test_fclose_attempts_before_fail == 0 )
+	{
+		fwnt_test_fclose_attempts_before_fail = -1;
+
+		return( EOF );
+	}
+	else if( fwnt_test_fclose_attempts_before_fail > 0 )
+	{
+		fwnt_test_fclose_attempts_before_fail--;
+	}
+	result = fwnt_test_real_fclose(
+	          stream );
+
+	return( result );
+}
+
+#endif /* defined( HAVE_FWNT_TEST_FUNCTION_HOOK ) */
 
 /* Tests the libfwnt_notify_set_verbose function
  * Returns 1 if successful or 0 if not
@@ -70,14 +130,69 @@ int fwnt_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( HAVE_FWNT_TEST_FUNCTION_HOOK )
+
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_set failure
+	result = libfwnt_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fwnt_test_fclose_attempts_before_fail = 0;
+
+	result = libfwnt_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( fwnt_test_fclose_attempts_before_fail != -1 )
+	{
+		fwnt_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWNT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWNT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libfwnt_notify_stream_close(
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_FWNT_TEST_FUNCTION_HOOK ) */
 
 	return( 1 );
 
 on_error:
+#if defined( HAVE_FWNT_TEST_FUNCTION_HOOK )
+	fwnt_test_fclose_attempts_before_fail = -1;
+#endif
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -176,14 +291,68 @@ int fwnt_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( HAVE_FWNT_TEST_FUNCTION_HOOK )
+
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_close failure
+	result = libfwnt_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fwnt_test_fclose_attempts_before_fail = 0;
+
+	result = libfwnt_notify_stream_close(
+	          &error );
+
+	if( fwnt_test_fclose_attempts_before_fail != -1 )
+	{
+		fwnt_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWNT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWNT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libfwnt_notify_stream_close(
+	          &error );
+
+	FWNT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWNT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_FWNT_TEST_FUNCTION_HOOK ) */
 
 	return( 1 );
 
 on_error:
+#if defined( HAVE_FWNT_TEST_FUNCTION_HOOK )
+	fwnt_test_fclose_attempts_before_fail = -1;
+#endif
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -228,4 +397,3 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 }
-
